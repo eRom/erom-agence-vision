@@ -85,3 +85,14 @@ cd plugin/skills/gate-vision/references
 sed -e "/<!-- CRITERES-DS -->/r '$PWD/grille-application.md'" grille-commune.md | grep -c '^## C'
 bash ../scripts/build-grid.sh inconnu "$TMPDIR/grille.md"; echo "exit $?"
 ```
+
+## Écrire `ds=application` dans un `_memory_/` suffit à déclarer le profil
+
+Depuis le 27/12/2026, `detect-ds.sh` lit `ds=perso`, `ds=application` et `apple-hig` dans `CLAUDE.md`
+et `_memory_/` comme une déclaration du projet. C'est voulu : Vigie est reconnue grâce à une ligne de
+son `patterns.md`. Revers : une simple mention, même négative, compte aussi, et l'ordre tranche
+(perso, puis application, puis apple-hig). Projet à deux interfaces (site et app Mac) : passer `ds=`.
+
+```bash
+cd ~/dev/agence-vigie && bash ~/dev/erom-agence-vision/plugin/skills/gate-vision/scripts/detect-ds.sh   # DS=application
+```
