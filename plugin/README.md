@@ -2,7 +2,7 @@
 
 # erom-vision
 
-Plugin Claude Code. Des yeux pour Claude : juge un rendu UI contre la grille eRom (verdict PASS/FAIL ancré sur ce qui est vu, avant de montrer le rendu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.
+Plugin Claude Code. Des yeux pour Claude : juge un rendu UI contre la grille eRom ou les guidelines Apple (verdict PASS/FAIL ancré sur ce qui est vu, avant de montrer le rendu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.
 
 ## Installation
 
