@@ -1,6 +1,6 @@
 # Gotchas — erom-vision
 
-Dernière mise à jour : 2026-11-13.
+Dernière mise à jour : 2026-12-27.
 
 ## Un préflight qui dépend d'une substitution de chemin rate un run sur deux
 
@@ -67,4 +67,21 @@ Le label renvoyé à l'enveloppe reste `Gemini 4 Hydrogen (High)`. Re-vérifier 
 
 ```bash
 grep -n "resolved to" ~/.gemini/antigravity-cli/log/$(ls -t ~/.gemini/antigravity-cli/log/ | head -1)
+```
+
+## `sed '/marqueur/r fichier'` ignore en silence un fichier introuvable
+
+Le 09/12/2026, un écran de Vigie a eu PASS 9/10 sur une grille sans C4 à C7 : la skill faisait
+taper l'assemblage en `sed … r $ANNEXE`, et le chemin est arrivé entre guillemets simples
+(c'est ce que fait `$` en Code Mode quand on place une valeur entre des guillemets déjà
+ouverts). `sed` n'a rien dit, code de sortie 0. Le juge l'a noté en remarque, personne ne l'a vu.
+
+Depuis le 27/12/2026, `scripts/build-grid.sh` assemble la grille et refuse d'en rendre une qui
+n'a pas C1 à C10 une fois chacun. Re-vérifier la cause (attendu : 6), puis le garde-fou
+(attendu : `GRID_INCOMPLETE`, code 1) :
+
+```bash
+cd plugin/skills/gate-vision/references
+sed -e "/<!-- CRITERES-DS -->/r '$PWD/grille-application.md'" grille-commune.md | grep -c '^## C'
+bash ../scripts/build-grid.sh inconnu "$TMPDIR/grille.md"; echo "exit $?"
 ```

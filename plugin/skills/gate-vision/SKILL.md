@@ -1,6 +1,6 @@
 ---
 name: gate-vision
-description: "Juge vision automatique d'un rendu UI contre la grille eRom du profil DS actif (application dark natif macOS, perso dark-first ou institut papier/encre ; détection auto par projet, forçable par ds=application|perso|institut). 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
+description: "Juge vision automatique d'un rendu UI contre la grille du profil actif : DS eRom (application dark natif macOS, perso dark-first, institut papier/encre) ou guidelines Apple (apple-hig, pour une app native Mac, iPhone ou iPad en Swift) ; détection auto par projet, forçable par ds=application|perso|institut|apple-hig. 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut|apple-hig] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
 user-invocable: true
 allowed-tools: Read, Bash, Agent, Glob
 ---
@@ -8,9 +8,9 @@ allowed-tools: Read, Bash, Agent, Glob
 # /erom-vision:gate-vision — juge design avant l'œil de Romain
 
 **Usage (5 lignes) :** avant de montrer toute UI à Romain, capturer le rendu →
-`/erom-vision:gate-vision [ds=application|perso|institut] <image-ou-url> [<image2> …]`. Un juge vision
-externe (agy / Gemini, transport `erom-vision:gemini-vision`) évalue les captures contre la
-grille eRom du profil DS actif (10 critères binaires, C1/C2/C9 éliminatoires) et rend PASS ou
+`/erom-vision:gate-vision [ds=application|perso|institut|apple-hig] <image-ou-url> [<image2> …]`.
+Un juge vision externe (agy / Gemini, transport `erom-vision:gemini-vision`) évalue les captures
+contre la grille du profil actif (10 critères binaires, C1/C2/C9 éliminatoires) et rend PASS ou
 FAIL avec preuves observées et suggestions courtes. FAIL = corriger puis re-juger ;
 PASS = montrer à Romain.
 
@@ -19,15 +19,17 @@ $ARGUMENTS
 
 ## Règle de sortie (non négociable)
 
-Quel que soit le chemin — verdict rendu, transport en échec, gate indisponible — ta réponse
-finale est l'un des trois blocs de ce fichier, recopié caractère pour caractère (les `═`, le
+Quel que soit le chemin — verdict rendu, grille incomplète, transport en échec, gate
+indisponible — ta réponse finale est l'un des quatre blocs de ce fichier, recopié caractère pour caractère (les `═`, le
 `→`, l'ordre des lignes), les seuls `<…>` substitués :
 
+0. `build-grid.sh` a imprimé `GRID_INCOMPLETE` à l'Étape 1 → le bloc
+   `══════ TASTE GATE ÉCHOUÉ (grille) ══════`, et l'agent n'est jamais lancé ;
 1. le spawn de l'agent a lui-même échoué, l'agent n'a jamais tourné → le message ⚠️ de
    l'Étape 2 ;
 2. l'agent a rendu `status: "error"` → le bloc `══════ TASTE GATE ÉCHOUÉ (transport) ══════` ;
 3. l'agent a rendu `status: "ok"` → le bloc `══════ TASTE GATE ══════`, suivi du tableau des
-   échecs si FAIL, de `remarque_libre`, puis du next step.
+   échecs s'il y en a, de `remarque_libre`, puis du next step.
 
 **L'aiguillage est mécanique, il ne s'interprète pas.** Le bloc 1 a une seule cause : l'agent
 n'existe pas pour le harness. Dès qu'un `status` te revient, il est exclu — c'est le bloc 2 ou
@@ -39,7 +41,7 @@ jamais d'installer, de configurer ni de réparer quoi que ce soit. Un gate qui r
 propres mots est un gate dont Romain ne peut plus voir d'un coup d'œil s'il a réellement
 tourné — c'est exactement comme ça que 24 composants sont passés sans verdict le 07/08/2026.
 
-L'Étape 4 (`trash "$TMP_DIR"`) tourne dans les trois cas, bloc d'échec compris.
+L'Étape 4 (`trash "$TMP_DIR"`) tourne dans les quatre cas, blocs d'échec compris.
 
 > Mesures du 05/09/2026, sur le chemin d'échec transport. Sans cette règle, deux runs sur
 > deux ont écrit leur propre message d'erreur au lieu du bloc, l'un proposant d'installer
@@ -74,26 +76,33 @@ couvre que le repos.
 `BASE` = le « Base directory for this skill » injecté ci-dessus. Résous en absolu :
 - `MISSION_FILE` = `BASE/references/mission.md`
 - `SCHEMA_FILE` = `BASE/references/schema.json`
-- `GRILLE_COMMUNE` = `BASE/references/grille-commune.md`
-- `GRILLE_PERSO` = `BASE/references/grille-perso.md`
-- `GRILLE_INSTITUT` = `BASE/references/grille-institut.md`
-- `GRILLE_APPLICATION` = `BASE/references/grille-application.md`
 - `DETECT_DS` = `BASE/scripts/detect-ds.sh`
+- `BUILD_GRID` = `BASE/scripts/build-grid.sh`
 
-Vérifie l'existence des sept (un seul appel Bash `ls`). Manquant → STOP « skill corrompu, references/ incomplet ».
+Vérifie l'existence des quatre (un seul appel Bash `ls`). Manquant → STOP « skill corrompu,
+fichiers manquants ». Les grilles, c'est `BUILD_GRID` qui les trouve et les contrôle.
 
 ## Étape 0bis — Profil DS jugé
 
-1. Un argument exactement égal à `ds=application`, `ds=perso` ou `ds=institut` est le
-   sélecteur de profil : le consommer (ce n'est PAS une capture) et retenir ce profil.
+1. Un argument exactement égal à `ds=application`, `ds=perso`, `ds=institut` ou `ds=apple-hig`
+   est le sélecteur de profil : le consommer (ce n'est PAS une capture) et retenir ce profil.
 2. Sinon, détection projet depuis le cwd, en un appel : `bash "<abs DETECT_DS>"`. Le script
-   suit l'ordre du routeur erom-design v4 (1 institut, 2 perso déjà adopté, 3 application
-   pour toute app : Cargo/Tauri, Electron, Next.js, Astro, 4 perso par défaut) et imprime
-   une ligne `DS=<profil> SIGNAL=<…>`. Retenir `<profil>` tel quel ; ne pas réinterpréter
-   le signal.
+   suit l'ordre du routeur erom-design (institut, perso déjà adopté, application ou apple-hig
+   déclaré, application pour une app Cargo/Tauri, Electron, Next.js ou Astro, apple-hig pour
+   un projet Swift, perso par défaut) et imprime une ligne `DS=<profil> SIGNAL=<…>`. Retenir
+   `<profil>` tel quel ; ne pas réinterpréter le signal.
+3. Une seule exception : le signal est `défaut` ET tu sais que les captures montrent une app
+   native Apple (tu viens de les prendre dans une fenêtre SwiftUI ou AppKit, ou dans un
+   simulateur iPhone) → retenir `apple-hig`. C'est le cas d'un serveur ou d'un site qui a
+   aussi son app Mac. Si tu ne sais pas d'où viennent les captures, garder le profil détecté.
 
-`ANNEXE` = `GRILLE_APPLICATION`, `GRILLE_PERSO` ou `GRILLE_INSTITUT` selon le profil
-retenu. Le profil s'affiche dans le verdict (Étape 3).
+Le profil retenu (`PROFIL`) s'affiche dans le verdict (Étape 3).
+
+> Mesure du 27/12/2026 : la maquette SwiftUI d'une app Mac, conforme aux guidelines Apple et
+> validée par Romain, a eu FAIL 6/10 en `application`. Les quatre échecs (mode clair, blocs
+> arrondis, icônes à la couleur d'accent, textes en français) venaient du DS eRom. Une app
+> Swift qui porte vraiment le DS application le déclare dans son `CLAUDE.md` ou `_memory_/`
+> (« DS application » ou `ds=application`), et le script la reconnaît.
 
 > Une web app vanilla (JS + CSS sans framework) ne se distingue pas d'un site par ses
 > fichiers : elle tombe sur perso, sauf `ds=application` ou un CLAUDE.md qui déclare le
@@ -116,11 +125,15 @@ TMP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/taste-gate-XXXXXX")
 # pour CHAQUE argument, dans l'ordre reçu :
 #   cas URL : curl -fsSL "<url>" -o "$TMP_DIR/etat-<n>-<label>.<ext>"
 #   cas fichier local : cp "<chemin>" "$TMP_DIR/etat-<n>-<label>.<ext>"
-# assemblage de la grille : commune + annexe du profil (C4-C7 + notes insérés au marqueur)
-sed -e "/<!-- CRITERES-DS -->/r $ANNEXE" "$GRILLE_COMMUNE" > "$TMP_DIR/grille.md"
+# assemblage de la grille : commune + annexe du profil, contrôlée (dix critères ou rien)
+bash "<abs BUILD_GRID>" "<PROFIL>" "$TMP_DIR/grille.md"
 file "$TMP_DIR"/etat-*
 ```
 
+- `GRID_OK …` est attendu. `GRID_INCOMPLETE <raison>` → bloc « grille » de l'Étape 3, Étape 4,
+  puis stop : aucun agent lancé, aucune grille recomposée à la main. (Mesure du 09/12/2026 :
+  un `sed` tapé à la place du script a ignoré en silence un chemin mal cité, et un écran a eu
+  PASS 9/10 sur une grille sans C4 à C7.)
 - Extension conservée depuis la source ; formats acceptés : png, jpg/jpeg, webp, gif.
 - `file` doit confirmer une image (« PNG image data », « JPEG image data », …) pour **chaque** capture. Une seule en échec → STOP « l'entrée n'est pas une image lisible », `trash "$TMP_DIR"`.
 - Fichier local introuvable ou curl en échec → STOP avec le message d'erreur.
@@ -172,10 +185,17 @@ Le juge ne modifie JAMAIS rien : verdict + critères échoués + suggestions, c'
 
 Retour = UNE ligne JSON `{devil, model, status, review|error+detail}`.
 
-**Les deux blocs ci-dessous s'affichent VERBATIM**, caractères `═` compris. Tu substitues
+**Les blocs ci-dessous s'affichent VERBATIM**, caractères `═` compris. Tu substitues
 uniquement ce qui est entre `<…>` ; tu ne résumes pas, tu ne reformules pas, tu ne remplaces
 pas par ta propre mise en forme, tu n'ajoutes pas de préambule. Le bloc EST la sortie : c'est
 à sa forme fixe que Romain reconnaît d'un coup d'œil qu'un jugement a réellement eu lieu.
+
+### `GRID_INCOMPLETE` (Étape 1, l'agent n'a pas tourné)
+```
+══════ TASTE GATE ÉCHOUÉ (grille) ══════
+Erreur : GRID_INCOMPLETE — <raison>
+→ Aucun jugement rendu : la grille du profil n'a pas ses dix critères.
+```
 
 ### `status: "error"`
 ```
@@ -190,14 +210,15 @@ Erreur : <error> — <detail>
 ══════ TASTE GATE ══════
 Verdict : [PASS ✓ | FAIL ✗]  ·  Score : <score>/10
 Juge : gemini (<model>)  ·  Image : <nom du fichier source>
-Profil DS : <application | perso | institut>  ·  États jugés : <etats_couverts joints par « · »>
+Profil DS : <application | perso | institut | apple-hig>  ·  États jugés : <etats_couverts joints par « · »>
 ```
 
 Si `etats_couverts` ne correspond pas aux captures envoyées (état manquant, ou déclaré sans avoir
 été fourni), affiche « ⚠ le juge n'a pas couvert tous les états envoyés » et traite le verdict
 comme ne portant que sur les états réellement listés.
 
-Si FAIL, d'abord le tableau des échecs (ordre de la grille) :
+Dès que `failed` n'est pas vide, PASS compris, d'abord le tableau des échecs (ordre de la
+grille) : un 9/10 dont on ne voit pas le point perdu ne sert à rien.
 
 ```
 | Critère | Preuve observée | Suggestion |

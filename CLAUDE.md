@@ -73,9 +73,10 @@ v0.3.1 publiée, activée en global. Deux skills : le gate design et la lecture 
 
 | Élément | État |
 |---|---|
-| `plugin/skills/gate-vision/` | `SKILL.md` + 6 `references/` + `scripts/detect-ds.sh` |
-| Profils DS du gate | application, perso, institut ; détection alignée sur le routeur erom-design v4, forçable par `ds=` |
+| `plugin/skills/gate-vision/` | `SKILL.md` + `references/` (mission, schéma, grille commune, une grille par profil) + `scripts/detect-ds.sh` et `scripts/build-grid.sh` |
+| Profils du gate | application, perso, institut, apple-hig ; détection alignée sur le routeur erom-design, forçable par `ds=` |
 | Profil application | recetté le 23/10/2026 : `ds=application` sur `screen-01.png` du DS rend PASS 10/10 deux fois sur deux, fixture Next sans `ds=` routée en application |
+| Profil apple-hig | recetté le 27/12/2026, pas encore publié : maquette Mac SwiftUI et Réglages iOS en PASS 10/10, fenêtre hors règles en FAIL 1/10, critères et preuves dans `docs/superpowers/specs/2026-12-27-gate-apple-hig-design.md` |
 | `plugin/agents/gemini-vision.md` | transport agy, Gemini 4 Hydrogen effort high, recetté le 13/11/2026 (PASS 10/10 sur `screen-01.png`) |
 | `plugin/skills/glimpse-vision/` | `SKILL.md` + `scripts/glimpse.ts` (Bun, sans dépendance), recetté le 17/10/2026 sur mp4, webm, png et un run `claude -p` |
 | Critères d'acceptation AC-1 à AC-7 (gate) | tous verts, 05/09/2026 |
