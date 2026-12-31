@@ -1,6 +1,6 @@
 # Gotchas — erom-vision
 
-Dernière mise à jour : 2026-12-27.
+Dernière mise à jour : 2026-12-31.
 
 ## Un préflight qui dépend d'une substitution de chemin rate un run sur deux
 
@@ -88,11 +88,28 @@ bash ../scripts/build-grid.sh inconnu "$TMPDIR/grille.md"; echo "exit $?"
 
 ## Écrire `ds=application` dans un `_memory_/` suffit à déclarer le profil
 
-Depuis le 27/12/2026, `detect-ds.sh` lit `ds=perso`, `ds=application` et `apple-hig` dans `CLAUDE.md`
+Depuis le 27/12/2026, `detect-ds.sh` lit `ds=perso`, `ds=application`, `apple-hig` et, depuis le 31/12/2026, `windows-hig` dans `CLAUDE.md`
 et `_memory_/` comme une déclaration du projet. C'est voulu : Vigie est reconnue grâce à une ligne de
 son `patterns.md`. Revers : une simple mention, même négative, compte aussi, et l'ordre tranche
-(perso, puis application, puis apple-hig). Projet à deux interfaces (site et app Mac) : passer `ds=`.
+(perso, application, apple-hig, puis windows-hig). Projet à deux interfaces (site et app Mac, ou app Mac
+et app Windows) : passer `ds=`.
 
 ```bash
 cd ~/dev/agence-vigie && bash ~/dev/erom-agence-vision/plugin/skills/gate-vision/scripts/detect-ds.sh   # DS=application
+```
+
+## Capturer une fenêtre Windows depuis SSH : trois pièges
+
+Vécus le 31/12/2026 sur la VM `win-test`, en recettant windows-hig.
+
+- SSH n'a pas de bureau. Sans session ouverte (`query user` répond « Aucun utilisateur »), aucune vraie
+  app ne se capture. C'est Romain qui tape le mot de passe, jamais l'agent.
+- `CopyFromScreen` copie ce qui est affiché, pas la fenêtre visée. Romain se connectait à Claude dans la VM :
+  la capture du Bloc-notes montrait sa page de connexion. Vérifier que personne ne s'en sert, puis
+  regarder chaque capture avant de l'envoyer au juge.
+- Paramètres ouvre d'abord un écran de démarrage, remplacé ensuite : la première fenêtre trouvée a rendu une
+  capture de 0x0. Attendre six secondes avant de chercher la fenêtre. Son volet affiche le nom du compte : le masquer.
+
+```bash
+ssh -o ConnectTimeout=5 win-vm "query user"   # une ligne « console … Actif » = session ouverte
 ```
