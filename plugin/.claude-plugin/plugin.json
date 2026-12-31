@@ -1,8 +1,8 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "erom-vision",
-  "description": "Des yeux pour Claude : juge un rendu UI contre la grille eRom ou les guidelines Apple et Microsoft (PASS/FAIL ancré sur ce qui est vu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.",
-  "version": "0.5.0",
+  "description": "Des yeux pour Claude : juge un rendu UI contre la grille eRom ou les guidelines Apple, Microsoft et GNOME (PASS/FAIL ancré sur ce qui est vu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.",
+  "version": "0.6.0",
   "author": {
     "name": "Romain Ecarnot",
     "url": "https://github.com/eRom"
@@ -15,6 +15,7 @@
     "design-system",
     "apple-hig",
     "windows-hig",
+    "gnome-hig",
     "revue-visuelle",
     "screenshot",
     "gemini",
