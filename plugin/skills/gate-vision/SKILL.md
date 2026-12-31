@@ -1,6 +1,6 @@
 ---
 name: gate-vision
-description: "Juge vision automatique d'un rendu UI contre la grille du profil actif : DS eRom (application dark natif macOS, perso dark-first, institut papier/encre) ou guidelines Apple (apple-hig, pour une app native Mac, iPhone ou iPad en Swift) ; détection auto par projet, forçable par ds=application|perso|institut|apple-hig. 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut|apple-hig] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
+description: "Juge vision automatique d'un rendu UI contre la grille du profil actif : DS eRom (application dark natif macOS, perso dark-first, institut papier/encre), guidelines Apple (apple-hig, app native Mac, iPhone ou iPad en Swift) ou Microsoft (windows-hig, app native Windows en WinUI ou WPF) ; détection auto par projet, forçable par ds=application|perso|institut|apple-hig|windows-hig. 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
 user-invocable: true
 allowed-tools: Read, Bash, Agent, Glob
 ---
@@ -8,7 +8,7 @@ allowed-tools: Read, Bash, Agent, Glob
 # /erom-vision:gate-vision — juge design avant l'œil de Romain
 
 **Usage (5 lignes) :** avant de montrer toute UI à Romain, capturer le rendu →
-`/erom-vision:gate-vision [ds=application|perso|institut|apple-hig] <image-ou-url> [<image2> …]`.
+`/erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig] <image-ou-url> [<image2> …]`.
 Un juge vision externe (agy / Gemini, transport `erom-vision:gemini-vision`) évalue les captures
 contre la grille du profil actif (10 critères binaires, C1/C2/C9 éliminatoires) et rend PASS ou
 FAIL avec preuves observées et suggestions courtes. FAIL = corriger puis re-juger ;
@@ -84,17 +84,21 @@ fichiers manquants ». Les grilles, c'est `BUILD_GRID` qui les trouve et les con
 
 ## Étape 0bis — Profil DS jugé
 
-1. Un argument exactement égal à `ds=application`, `ds=perso`, `ds=institut` ou `ds=apple-hig`
-   est le sélecteur de profil : le consommer (ce n'est PAS une capture) et retenir ce profil.
+1. Un argument exactement égal à `ds=application`, `ds=perso`, `ds=institut`, `ds=apple-hig` ou
+   `ds=windows-hig` est le sélecteur de profil : le consommer (ce n'est PAS une capture) et
+   retenir ce profil.
 2. Sinon, détection projet depuis le cwd, en un appel : `bash "<abs DETECT_DS>"`. Le script
-   suit l'ordre du routeur erom-design (institut, perso déjà adopté, application ou apple-hig
-   déclaré, application pour une app Cargo/Tauri, Electron, Next.js ou Astro, apple-hig pour
-   un projet Swift, perso par défaut) et imprime une ligne `DS=<profil> SIGNAL=<…>`. Retenir
+   suit l'ordre du routeur erom-design (institut, perso déjà adopté, application, apple-hig ou
+   windows-hig déclaré, application pour une app Cargo/Tauri, Electron, Next.js ou Astro,
+   apple-hig pour un projet Swift, windows-hig pour un projet WinUI, WPF ou Windows Forms,
+   perso par défaut) et imprime une ligne `DS=<profil> SIGNAL=<…>`. Retenir
    `<profil>` tel quel ; ne pas réinterpréter le signal.
-3. Une seule exception : le signal est `défaut` ET tu sais que les captures montrent une app
-   native Apple (tu viens de les prendre dans une fenêtre SwiftUI ou AppKit, ou dans un
-   simulateur iPhone) → retenir `apple-hig`. C'est le cas d'un serveur ou d'un site qui a
-   aussi son app Mac. Si tu ne sais pas d'où viennent les captures, garder le profil détecté.
+3. Une seule exception : tu sais que les captures montrent une app native (tu viens de les
+   prendre) ET le signal est `défaut` ou désigne l'autre plateforme → retenir `apple-hig` pour
+   une fenêtre SwiftUI ou AppKit ou un simulateur iPhone, `windows-hig` pour une fenêtre WinUI,
+   WPF ou Windows Forms. C'est le cas d'un serveur ou d'un site qui a aussi son app, ou d'une
+   app livrée sur Mac et sur Windows. Si tu ne sais pas d'où viennent les captures, garder le
+   profil détecté.
 
 Le profil retenu (`PROFIL`) s'affiche dans le verdict (Étape 3).
 
@@ -102,7 +106,9 @@ Le profil retenu (`PROFIL`) s'affiche dans le verdict (Étape 3).
 > validée par Romain, a eu FAIL 6/10 en `application`. Les quatre échecs (mode clair, blocs
 > arrondis, icônes à la couleur d'accent, textes en français) venaient du DS eRom. Une app
 > Swift qui porte vraiment le DS application le déclare dans son `CLAUDE.md` ou `_memory_/`
-> (« DS application » ou `ds=application`), et le script la reconnaît.
+> (« DS application » ou `ds=application`), et le script la reconnaît. Même mesure côté Windows
+> le 31/12/2026 : une maquette conforme aux règles de Microsoft a eu FAIL 6/10 en `application`
+> et PASS 10/10 en `windows-hig`.
 
 > Une web app vanilla (JS + CSS sans framework) ne se distingue pas d'un site par ses
 > fichiers : elle tombe sur perso, sauf `ds=application` ou un CLAUDE.md qui déclare le
@@ -210,7 +216,7 @@ Erreur : <error> — <detail>
 ══════ TASTE GATE ══════
 Verdict : [PASS ✓ | FAIL ✗]  ·  Score : <score>/10
 Juge : gemini (<model>)  ·  Image : <nom du fichier source>
-Profil DS : <application | perso | institut | apple-hig>  ·  États jugés : <etats_couverts joints par « · »>
+Profil DS : <application | perso | institut | apple-hig | windows-hig>  ·  États jugés : <etats_couverts joints par « · »>
 ```
 
 Si `etats_couverts` ne correspond pas aux captures envoyées (état manquant, ou déclaré sans avoir
