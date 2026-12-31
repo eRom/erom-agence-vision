@@ -1,6 +1,6 @@
 #!/bin/bash
 # Assemble la grille du juge : critères communs + annexe du profil, insérée au marqueur.
-# Usage : build-grid.sh <application|perso|institut|apple-hig|windows-hig> <fichier de sortie>
+# Usage : build-grid.sh <application|perso|institut|apple-hig|windows-hig|gnome-hig> <fichier de sortie>
 # Sortie : « GRID_OK … », ou « GRID_INCOMPLETE … » et code 1 sans laisser de grille.
 # `sed r` ignore en silence un fichier introuvable : le 09/12/2026, un PASS 9/10 a été rendu
 # sur une grille sans C4 à C7. D'où les deux contrôles, avant et après l'assemblage.
