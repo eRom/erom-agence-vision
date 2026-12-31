@@ -69,20 +69,21 @@ la skill ne demande plus rien. Source `git-subdir` sur ce dépôt, `path: "plugi
 
 ## État actuel - 2026-12-31
 
-v0.6.0 publiée, activée en global. Deux skills : le gate design et la lecture vidéo. Le juge du gate tourne sur Gemini 4 Hydrogen (`agy --model gemini-4-hydrogen --effort high`) depuis le 13/11/2026.
+v0.7.0 publiée, activée en global. Deux skills : le gate design et la lecture vidéo. Le juge du gate tourne sur Gemini 4 Hydrogen (`agy --model gemini-4-hydrogen --effort high`) depuis le 13/11/2026.
 
 | Élément | État |
 |---|---|
 | `plugin/skills/gate-vision/` | `SKILL.md` + `references/` (mission, schéma, grille commune, une grille par profil) + `scripts/detect-ds.sh` et `scripts/build-grid.sh` |
-| Profils du gate | application, perso, institut, apple-hig, windows-hig, gnome-hig ; détection alignée sur le routeur erom-design, forçable par `ds=` |
+| Profils du gate | application, perso, institut, apple-hig, windows-hig, gnome-hig, android-hig ; détection alignée sur le routeur erom-design, forçable par `ds=` |
 | Profil application | recetté le 23/10/2026 : `ds=application` sur `screen-01.png` du DS rend PASS 10/10 deux fois sur deux, fixture Next sans `ds=` routée en application |
 | Profil apple-hig | recetté le 27/12/2026 : maquette Mac SwiftUI et Réglages iOS en PASS 10/10, fenêtre hors règles en FAIL 1/10, critères et preuves dans `docs/superpowers/specs/2026-12-27-gate-apple-hig-design.md` |
 | Profil windows-hig | recetté le 31/12/2026 : Paramètres et Calculatrice de Windows 11 en PASS 10/10, fenêtre hors règles en FAIL 1/10 ; sombre et focus joués sur maquette seulement, preuves dans `docs/superpowers/specs/2026-12-31-gate-windows-hig-design.md` |
 | Profil gnome-hig | recetté le 31/12/2026 : cinq captures de vraies apps GNOME 46 (Calculatrice claire et sombre, Polices, Sauvegardes, File Roller) en PASS 10/10, fenêtre hors règles en FAIL 0/10 ; focus joué sur maquette seulement, preuves dans `docs/superpowers/specs/2026-12-31-gate-gnome-hig-design.md` |
+| Profil android-hig | recette provisoire du 31/12/2026, sur maquettes seulement : claire avec focus et sombre en PASS 10/10, écran hors règles en FAIL 1/10 ; aucune vraie app Android jugée, tablettes et pliants non joués, preuves dans `docs/superpowers/specs/2026-12-31-gate-android-hig-design.md` |
 | `plugin/agents/gemini-vision.md` | transport agy, Gemini 4 Hydrogen effort high, recetté le 13/11/2026 (PASS 10/10 sur `screen-01.png`) |
 | `plugin/skills/glimpse-vision/` | `SKILL.md` + `scripts/glimpse.ts` (Bun, sans dépendance), recetté le 17/10/2026 sur mp4, webm, png et un run `claude -p` |
 | Critères d'acceptation AC-1 à AC-7 (gate) | tous verts, 05/09/2026 |
-| Publication marketplace | v0.6.0, CI verte sur `e3925fc` |
+| Publication marketplace | v0.7.0, CI verte sur `8828af1` |
 | Activation | `"erom-vision@erom-marketplace": true` dans `~/.claude/settings.json` |
 | `~/.claude/skills/erom-taste-gate/` | corbeillée, le plugin la remplace partout |
 
