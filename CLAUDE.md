@@ -67,20 +67,21 @@ L'entrée existe désormais, les publications suivantes sont de simples bumps et
 la skill ne demande plus rien. Source `git-subdir` sur ce dépôt, `path: "plugin"`,
 `ref: "main"`, `strict: true`, comme les neuf autres plugins.
 
-## État actuel - 2026-12-27
+## État actuel - 2026-12-31
 
-v0.4.0 publiée, activée en global. Deux skills : le gate design et la lecture vidéo. Le juge du gate tourne sur Gemini 4 Hydrogen (`agy --model gemini-4-hydrogen --effort high`) depuis le 13/11/2026.
+v0.5.0 publiée, activée en global. Deux skills : le gate design et la lecture vidéo. Le juge du gate tourne sur Gemini 4 Hydrogen (`agy --model gemini-4-hydrogen --effort high`) depuis le 13/11/2026.
 
 | Élément | État |
 |---|---|
 | `plugin/skills/gate-vision/` | `SKILL.md` + `references/` (mission, schéma, grille commune, une grille par profil) + `scripts/detect-ds.sh` et `scripts/build-grid.sh` |
-| Profils du gate | application, perso, institut, apple-hig ; détection alignée sur le routeur erom-design, forçable par `ds=` |
+| Profils du gate | application, perso, institut, apple-hig, windows-hig ; détection alignée sur le routeur erom-design, forçable par `ds=` |
 | Profil application | recetté le 23/10/2026 : `ds=application` sur `screen-01.png` du DS rend PASS 10/10 deux fois sur deux, fixture Next sans `ds=` routée en application |
 | Profil apple-hig | recetté le 27/12/2026 : maquette Mac SwiftUI et Réglages iOS en PASS 10/10, fenêtre hors règles en FAIL 1/10, critères et preuves dans `docs/superpowers/specs/2026-12-27-gate-apple-hig-design.md` |
+| Profil windows-hig | recetté le 31/12/2026 : Paramètres et Calculatrice de Windows 11 en PASS 10/10, fenêtre hors règles en FAIL 1/10 ; sombre et focus joués sur maquette seulement, preuves dans `docs/superpowers/specs/2026-12-31-gate-windows-hig-design.md` |
 | `plugin/agents/gemini-vision.md` | transport agy, Gemini 4 Hydrogen effort high, recetté le 13/11/2026 (PASS 10/10 sur `screen-01.png`) |
 | `plugin/skills/glimpse-vision/` | `SKILL.md` + `scripts/glimpse.ts` (Bun, sans dépendance), recetté le 17/10/2026 sur mp4, webm, png et un run `claude -p` |
 | Critères d'acceptation AC-1 à AC-7 (gate) | tous verts, 05/09/2026 |
-| Publication marketplace | v0.4.0, CI verte sur `11ae57d` |
+| Publication marketplace | v0.5.0, CI verte sur `10cae66` |
 | Activation | `"erom-vision@erom-marketplace": true` dans `~/.claude/settings.json` |
 | `~/.claude/skills/erom-taste-gate/` | corbeillée, le plugin la remplace partout |
 
