@@ -2,7 +2,7 @@
 
 # erom-vision
 
-Plugin Claude Code. Des yeux pour Claude : juge un rendu UI contre la grille eRom ou les guidelines Apple (verdict PASS/FAIL ancré sur ce qui est vu, avant de montrer le rendu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.
+Plugin Claude Code. Des yeux pour Claude : juge un rendu UI contre la grille eRom ou les guidelines Apple et Microsoft (verdict PASS/FAIL ancré sur ce qui est vu, avant de montrer le rendu) et lit vidéos et captures (tests e2e Playwright, enregistrements macOS) en rapport horodaté.
 
 ## Installation
 
@@ -35,7 +35,7 @@ Coût mesuré : environ 0,06 $ pour 30 s de vidéo, 0,002 $ pour une image.
 
 | Skill | Invocation | Ce qu'elle fait |
 |---|---|---|
-| `gate-vision` | `/erom-vision:gate-vision [ds=application\|perso\|institut\|apple-hig] <image\|url> [<image2> ...]` | Juge une ou plusieurs captures d'un rendu UI contre la grille du profil actif, DS eRom (application dark natif macOS, perso dark-first, institut papier/encre) ou guidelines Apple (`apple-hig`, app native Mac, iPhone ou iPad), et rend un verdict PASS/FAIL sur 10 critères binaires, ancré sur ce qui est vu. Le juge ne modifie rien. |
+| `gate-vision` | `/erom-vision:gate-vision [ds=application\|perso\|institut\|apple-hig\|windows-hig] <image\|url> [<image2> ...]` | Juge une ou plusieurs captures d'un rendu UI contre la grille du profil actif, DS eRom (application dark natif macOS, perso dark-first, institut papier/encre), guidelines Apple (`apple-hig`, app native Mac, iPhone ou iPad) ou Microsoft (`windows-hig`, app native Windows), et rend un verdict PASS/FAIL sur 10 critères binaires, ancré sur ce qui est vu. Le juge ne modifie rien. |
 | `glimpse-vision` | `/erom-vision:glimpse-vision <fichier> <question>` | Fait regarder une vidéo (`.mp4`, `.webm`, `.mov`) ou une image par un modèle vision et rend un rapport Markdown horodaté : chronologie, texte à l'écran, anomalies visuelles. Mode `e2e` pour diagnostiquer un test Playwright qui échoue ou un bug d'UI (layout shift, clignotement, overlay qui bloque un clic). |
 
 ## Licence
