@@ -1,6 +1,6 @@
 ---
 name: gate-vision
-description: "Juge vision automatique d'un rendu UI contre la grille du profil actif : DS eRom (application dark natif macOS, perso dark-first, institut papier/encre), guidelines Apple (apple-hig, app native Mac, iPhone ou iPad en Swift), Microsoft (windows-hig, app native Windows en WinUI ou WPF) ou GNOME (gnome-hig, app Linux en GTK 4 ou libadwaita) ; détection auto par projet, forçable par ds=application|perso|institut|apple-hig|windows-hig|gnome-hig. 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig|gnome-hig] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
+description: "Juge vision automatique d'un rendu UI contre la grille du profil actif : DS eRom (application dark natif macOS, perso dark-first, institut papier/encre), guidelines Apple (apple-hig, app native Mac, iPhone ou iPad en Swift), Microsoft (windows-hig, app native Windows en WinUI ou WPF), GNOME (gnome-hig, app Linux en GTK 4 ou libadwaita) ou Google (android-hig, app native Android en Jetpack Compose ou Views) ; détection auto par projet, forçable par ds=application|perso|institut|apple-hig|windows-hig|gnome-hig|android-hig. 10 critères binaires, verdict PASS/FAIL ancré sur ce qui est vu. Accepte plusieurs captures étiquetées par état — repos, survol, focus, après clic — et le verdict dit quels états il couvre. À invoquer AVANT de montrer tout rendu UI à Romain. Le juge ne modifie rien. Triggers : /erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig|gnome-hig|android-hig] <image|url> [<image2> …], 'taste gate', 'juge ce screenshot', 'gate design', 'passe le rendu au juge'."
 user-invocable: true
 allowed-tools: Read, Bash, Agent, Glob
 ---
@@ -8,7 +8,7 @@ allowed-tools: Read, Bash, Agent, Glob
 # /erom-vision:gate-vision — juge design avant l'œil de Romain
 
 **Usage (5 lignes) :** avant de montrer toute UI à Romain, capturer le rendu →
-`/erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig|gnome-hig] <image-ou-url> [<image2> …]`.
+`/erom-vision:gate-vision [ds=application|perso|institut|apple-hig|windows-hig|gnome-hig|android-hig] <image-ou-url> [<image2> …]`.
 Un juge vision externe (agy / Gemini, transport `erom-vision:gemini-vision`) évalue les captures
 contre la grille du profil actif (10 critères binaires, C1/C2/C9 éliminatoires) et rend PASS ou
 FAIL avec preuves observées et suggestions courtes. FAIL = corriger puis re-juger ;
@@ -85,19 +85,20 @@ fichiers manquants ». Les grilles, c'est `BUILD_GRID` qui les trouve et les con
 ## Étape 0bis — Profil DS jugé
 
 1. Un argument exactement égal à `ds=application`, `ds=perso`, `ds=institut`, `ds=apple-hig`,
-   `ds=windows-hig` ou `ds=gnome-hig` est le sélecteur de profil : le consommer (ce n'est PAS une capture) et
+   `ds=windows-hig`, `ds=gnome-hig` ou `ds=android-hig` est le sélecteur de profil : le consommer (ce n'est PAS une capture) et
    retenir ce profil.
 2. Sinon, détection projet depuis le cwd, en un appel : `bash "<abs DETECT_DS>"`. Le script
    suit l'ordre du routeur erom-design (institut, perso déjà adopté, application, apple-hig,
-   windows-hig ou gnome-hig déclaré, gnome-hig pour une app Rust en GTK 4, application pour une
+   windows-hig, gnome-hig ou android-hig déclaré, gnome-hig pour une app Rust en GTK 4, application pour une
    app Cargo/Tauri, Electron, Next.js ou Astro, apple-hig pour un projet Swift, windows-hig pour
    un projet WinUI, WPF ou Windows Forms, gnome-hig pour un autre projet GTK 4 ou libadwaita,
-   perso par défaut) et imprime une ligne `DS=<profil> SIGNAL=<…>`. Retenir
+   android-hig pour un projet Gradle Android, perso par défaut) et imprime une ligne `DS=<profil> SIGNAL=<…>`. Retenir
    `<profil>` tel quel ; ne pas réinterpréter le signal.
 3. Une seule exception : tu sais que les captures montrent une app native (tu viens de les
    prendre) ET le signal est `défaut` ou désigne une autre plateforme → retenir `apple-hig` pour
    une fenêtre SwiftUI ou AppKit ou un simulateur iPhone, `windows-hig` pour une fenêtre WinUI,
-   WPF ou Windows Forms, `gnome-hig` pour une fenêtre GTK 4 ou libadwaita. C'est le cas d'un
+   WPF ou Windows Forms, `gnome-hig` pour une fenêtre GTK 4 ou libadwaita, `android-hig` pour un
+   émulateur ou un appareil Android. C'est le cas d'un
    serveur ou d'un site qui a aussi son app, ou d'une app livrée sur plusieurs systèmes. Si tu ne sais pas d'où viennent les captures, garder le
    profil détecté.
 
@@ -110,7 +111,8 @@ Le profil retenu (`PROFIL`) s'affiche dans le verdict (Étape 3).
 > (« DS application » ou `ds=application`), et le script la reconnaît. Même mesure côté Windows
 > le 31/12/2026 : une maquette conforme aux règles de Microsoft a eu FAIL 6/10 en `application`
 > et PASS 10/10 en `windows-hig`. Et côté GNOME, le même jour : une maquette libadwaita a eu FAIL
-> 6/10 en `application` et PASS 10/10 en `gnome-hig`.
+> 6/10 en `application` et PASS 10/10 en `gnome-hig`. Côté Android, le même jour encore : une
+> maquette Material 3 a eu FAIL 6/10 en `application` et PASS 10/10 en `android-hig`.
 
 > Une web app vanilla (JS + CSS sans framework) ne se distingue pas d'un site par ses
 > fichiers : elle tombe sur perso, sauf `ds=application` ou un CLAUDE.md qui déclare le
@@ -218,7 +220,7 @@ Erreur : <error> — <detail>
 ══════ TASTE GATE ══════
 Verdict : [PASS ✓ | FAIL ✗]  ·  Score : <score>/10
 Juge : gemini (<model>)  ·  Image : <nom du fichier source>
-Profil DS : <application | perso | institut | apple-hig | windows-hig | gnome-hig>  ·  États jugés : <etats_couverts joints par « · »>
+Profil DS : <application | perso | institut | apple-hig | windows-hig | gnome-hig | android-hig>  ·  États jugés : <etats_couverts joints par « · »>
 ```
 
 Si `etats_couverts` ne correspond pas aux captures envoyées (état manquant, ou déclaré sans avoir

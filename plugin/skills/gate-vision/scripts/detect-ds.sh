@@ -1,9 +1,10 @@
 #!/bin/bash
 # Détecte le profil jugé pour le projet courant (cwd), dans l'ordre du routeur erom-design :
-# 1 institut, 2 perso déjà adopté, 3 application déclaré, 4 apple-hig, windows-hig puis gnome-hig
-# déclarés, 5 gnome-hig pour une app Rust en GTK 4, 6 application pour une app Rust, web ou
+# 1 institut, 2 perso déjà adopté, 3 application déclaré, 4 apple-hig, windows-hig, gnome-hig puis
+# android-hig déclarés, 5 gnome-hig pour une app Rust en GTK 4, 6 application pour une app Rust, web ou
 # Electron, 7 apple-hig pour un projet Swift, 8 windows-hig pour un projet WinUI, WPF ou Windows
-# Forms, 9 gnome-hig pour un autre projet GTK 4 ou libadwaita, 10 perso par défaut.
+# Forms, 9 gnome-hig pour un autre projet GTK 4 ou libadwaita, 10 android-hig pour un projet
+# Gradle Android, 11 perso par défaut.
 # Une déclaration passe avant Swift : une app Swift peut porter le DS application (Vigie).
 # Sortie : une ligne « DS=<profil> SIGNAL=<ce qui a tranché> ».
 
@@ -35,6 +36,9 @@ fi
 if hit 'gnome-hig|gnome human interface guidelines' CLAUDE.md AGENTS.md _memory_/; then
   echo "DS=gnome-hig SIGNAL=gnome-hig déclaré"; exit 0
 fi
+if hit 'android-hig' CLAUDE.md AGENTS.md _memory_/; then
+  echo "DS=android-hig SIGNAL=android-hig déclaré"; exit 0
+fi
 
 if [ ! -d src-tauri ] && hit '^[^#]*(libadwaita|gtk4|relm4)' Cargo.toml; then
   echo "DS=gnome-hig SIGNAL=app GNOME en Rust (Cargo.toml)"; exit 0
@@ -63,4 +67,12 @@ if [ -n "$gnome_project" ]; then
   echo "DS=gnome-hig SIGNAL=app native GNOME ($gnome_project)"; exit 0
 fi
 
-echo "DS=perso SIGNAL=défaut (aucun signal institut, perso, application, apple-hig, windows-hig ni gnome-hig)"
+# React Native, Expo, Capacitor et Flutter génèrent un dossier android/ : ce n'est pas une app native.
+if ! hit '"(react-native|expo|@capacitor/core)"[[:space:]]*:' package.json && [ ! -f pubspec.yaml ]; then
+  android_project="$(command find . -maxdepth 3 \( -name node_modules -o -name build -o -name '.?*' \) -prune -o -type f \( -name build.gradle -o -name build.gradle.kts -o -name libs.versions.toml \) -exec grep -lE 'com\.android\.application|libs\.plugins\.android\.?[aA]pplication' {} + 2>/dev/null | head -1)"
+  if [ -n "$android_project" ]; then
+    echo "DS=android-hig SIGNAL=app native Android ($android_project)"; exit 0
+  fi
+fi
+
+echo "DS=perso SIGNAL=défaut (aucun signal institut, perso, application, apple-hig, windows-hig, gnome-hig ni android-hig)"
